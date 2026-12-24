@@ -105,6 +105,11 @@ class RemoteHandler {
         String version = asset.getVersion();
         Source source = asset.getSource();
 
+        if (!asset.isInDirectory()) {
+            TXLoaderCore.LOGGER.error("{} is not a valid resource location!", asset.getResourceLocation());
+            return new CompletableFutureWrapper<>(CompletableFuture.completedFuture(null), State.INVALID_LOCATION);
+        }
+
         synchronized (PATHS) {
             CompletableFuture<Void> existingFuture = PATHS.get(path);
             if (existingFuture != null) {
@@ -188,16 +193,16 @@ class RemoteHandler {
 
     private static CompletableFuture<JVersionDetails> verifyDetailsExist(String version) {
         return VERSIONS_STAGE.thenApplyAsync(manifest -> {
+            String url = manifest.urls.get(version);
+
+            if (url == null) {
+                TXLoaderCore.LOGGER.error("Version details URL for version {} not known!", version);
+                return null;
+            }
+
             Path path = JarHandler.versions.resolve(version + ".json");
 
             if (Files.notExists(path)) {
-                String url = manifest.urls.get(version);
-
-                if (url == null) {
-                    TXLoaderCore.LOGGER.error("Version details URL for version {} not known!", version);
-                    return null;
-                }
-
                 try {
                     download(url, JarHandler.txloaderCache, path);
                 } catch (Exception e) {
@@ -224,13 +229,13 @@ class RemoteHandler {
     }
 
     private static Map<String, JAsset> verifyAssetIndexExists(String version, JVersionDetails details) {
+        if (details == null) {
+            return null;
+        }
+
         Path path = JarHandler.assetIndex.resolve(version + ".json");
 
         if (Files.notExists(path)) {
-            if (details == null) {
-                return null;
-            }
-
             try {
                 download(details.assetIndex.url, JarHandler.txloaderCache, path);
             } catch (Exception e) {
