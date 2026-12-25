@@ -98,7 +98,12 @@ class CommandTX implements ICommand {
                     asset.forceLoad = args[5].equals("true");
                 }
             }
-            if (RemoteHandler.fetchAsset(asset).state != State.DUPLICATE_ASSET) {
+            State state = RemoteHandler.fetchAsset(asset).state;
+            if (state == State.INVALID_LOCATION) {
+                sender.addChatMessage(getColoredText("Invalid resource location!", EnumChatFormatting.RED));
+                return;
+            }
+            if (state != State.DUPLICATE_ASSET) {
                 ConfigHandler.ASSETS.add(asset);
                 sender.addChatMessage(getColoredText("Done. Don't forget to save!", EnumChatFormatting.GREEN));
                 return;

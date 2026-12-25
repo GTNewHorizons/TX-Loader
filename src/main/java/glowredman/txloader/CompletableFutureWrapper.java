@@ -18,7 +18,12 @@ public class CompletableFutureWrapper<T> {
         /**
          * A different {@link Asset} for the same target path has already been added or scheduled.
          */
-        DUPLICATE_ASSET;
+        DUPLICATE_ASSET,
+
+        /**
+         * The target path is outside of the directory for downloaded assets.
+         */
+        INVALID_LOCATION;
     }
 
     public final CompletableFuture<T> future;
