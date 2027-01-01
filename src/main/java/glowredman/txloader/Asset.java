@@ -27,9 +27,16 @@ public class Asset {
         return this.resourceLocationOverride == null ? this.resourceLocation : this.resourceLocationOverride;
     }
 
+    private Path getDirectory() {
+        return this.forceLoad ? TXLoaderCore.forceResourcesDir : TXLoaderCore.resourcesDir;
+    }
+
     Path getPath() {
-        Path path = this.forceLoad ? TXLoaderCore.forceResourcesDir : TXLoaderCore.resourcesDir;
-        return path.resolve(this.getResourceLocation());
+        return this.getDirectory().resolve(this.getResourceLocation()).normalize();
+    }
+
+    boolean isInDirectory() {
+        return this.getPath().startsWith(this.getDirectory().normalize());
     }
 
     String getVersion() {
